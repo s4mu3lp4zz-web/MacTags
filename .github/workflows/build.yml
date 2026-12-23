@@ -1,0 +1,20 @@
+name: Build MacTags
+on: [push]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Compila DLL ed EXE
+        run: |
+          cl.exe /std:c++17 /O2 /LD /EHsc /DUNICODE /D_UNICODE MacTagsCommand.cpp /link /DEF:Exports.def /OUT:MacTags.dll shlwapi.lib shell32.lib ole32.lib
+          cl.exe /O2 /EHsc /DUNICODE /D_UNICODE MacTagsDummy.cpp /link /SUBSYSTEM:WINDOWS /OUT:MacTagsDummy.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MacTags-Binari
+          path: |
+            MacTags.dll
+            MacTagsDummy.exe
+            AppxManifest.xml
+            install.ps1
